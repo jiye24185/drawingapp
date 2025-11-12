@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Your Dream House</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            min-height: 600px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+
+        .progress-fill {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            z-index: 1;
+            transition: width 0.3s ease;
+        }
+
+        .progress-step {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 50%;
+            width: 33px;
+            height: 33px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #999;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            border-color: #667eea;
+            color: #667eea;
+            transform: scale(1.1);
+        }
+
+        .progress-step.completed {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #667eea;
+            color: white;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .main-illustration {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            margin: 0 auto 30px;
+            display: block;
+            border-radius: 15px;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+            padding: 20px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            text-align: center;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .option-icon {
+            width: 100%;
+            height: 80px;
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            font-size: 0.95rem;
+            color: #333;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .option-description {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+            line-height: 1.3;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-back {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-back:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button:hidden {
+            visibility: hidden;
+        }
+
+        .summary {
+            text-align: center;
+        }
+
+        .summary-text {
+            font-size: 1.3rem;
+            color: #333;
+            margin: 20px 0;
+            line-height: 1.6;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 15px;
+        }
+
+        .summary-text strong {
+            color: #667eea;
+        }
+
+        .btn-share {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            margin-top: 20px;
+        }
+
+        .btn-share:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .share-feedback {
+            margin-top: 10px;
+            color: #667eea;
+            font-weight: 500;
+            min-height: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .question {
+                font-size: 1.2rem;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .main-illustration {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏡 Build Your Dream House</h1>
+        <p class="subtitle">Answer 3 questions to design your perfect home</p>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="progress-step active" id="progress1">1</div>
+            <div class="progress-step" id="progress2">2</div>
+            <div class="progress-step" id="progress3">3</div>
+        </div>
+
+        <!-- Step 1: Location -->
+        <div class="step active" id="step1">
+            <h2 class="question">Where do you want your dream house to be?</h2>
+
+            <!-- Main illustration that updates based on selection -->
+            <svg class="main-illustration" id="mainIllustration" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                <!-- Background will be updated dynamically -->
+                <g id="background"></g>
+                <!-- House will be updated dynamically -->
+                <g id="house"></g>
+            </svg>
+
+            <div class="options">
+                <div class="option" data-value="woods" onclick="selectOption(1, 'woods')">
+                    <svg class="option-icon" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Woods scene -->
+                        <rect x="0" y="60" width="100" height="20" fill="#8B7355"/>
+                        <circle cx="25" cy="35" r="15" fill="#2D5016"/>
+                        <rect x="23" y="40" width="4" height="20" fill="#654321"/>
+                        <circle cx="50" cy="30" r="18" fill="#3A6B1F"/>
+                        <rect x="48" y="35" width="4" height="25" fill="#654321"/>
+                        <circle cx="75" cy="38" r="12" fill="#2D5016"/>
+                        <rect x="73" y="42" width="4" height="18" fill="#654321"/>
+                    </svg>
+                    <div class="option-label">In the woods</div>
+                    <div class="option-description">Surrounded by nature and trees</div>
+                </div>
+
+                <div class="option" data-value="beach" onclick="selectOption(1, 'beach')">
+                    <svg class="option-icon" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Beach scene -->
+                        <rect x="0" y="0" width="100" height="40" fill="#87CEEB"/>
+                        <circle cx="80" cy="15" r="12" fill="#FFD700"/>
+                        <rect x="0" y="40" width="100" height="20" fill="#F4A460"/>
+                        <path d="M 0 50 Q 25 45, 50 50 T 100 50" fill="none" stroke="#4682B4" stroke-width="2"/>
+                        <path d="M 0 55 Q 25 50, 50 55 T 100 55" fill="none" stroke="#4682B4" stroke-width="2"/>
+                        <rect x="0" y="60" width="100" height="20" fill="#E6BE8A"/>
+                    </svg>
+                    <div class="option-label">Beside the beach</div>
+                    <div class="option-description">Ocean views and sandy shores</div>
+                </div>
+
+                <div class="option" data-value="city" onclick="selectOption(1, 'city')">
+                    <svg class="option-icon" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+                        <!-- City scene -->
+                        <rect x="0" y="60" width="100" height="20" fill="#696969"/>
+                        <rect x="15" y="30" width="15" height="30" fill="#708090"/>
+                        <rect x="17" y="33" width="3" height="3" fill="#FFD700"/>
+                        <rect x="22" y="33" width="3" height="3" fill="#FFD700"/>
+                        <rect x="17" y="38" width="3" height="3" fill="#FFD700"/>
+                        <rect x="22" y="38" width="3" height="3" fill="#FFD700"/>
+                        <rect x="40" y="20" width="20" height="40" fill="#556B2F"/>
+                        <rect x="43" y="25" width="4" height="4" fill="#FFFF99"/>
+                        <rect x="49" y="25" width="4" height="4" fill="#FFFF99"/>
+                        <rect x="43" y="31" width="4" height="4" fill="#FFFF99"/>
+                        <rect x="70" y="35" width="15" height="25" fill="#8B7D6B"/>
+                        <rect x="72" y="40" width="3" height="3" fill="#FFD700"/>
+                        <rect x="77" y="40" width="3" height="3" fill="#FFD700"/>
+                    </svg>
+                    <div class="option-label">In the city</div>
+                    <div class="option-description">Urban living with city lights</div>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn-back" style="visibility: hidden;">Back</button>
+                <button class="btn-next" id="nextBtn1" disabled onclick="nextStep()">Next</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Vibe -->
+        <div class="step" id="step2">
+            <h2 class="question">What kind of vibe do you want for your dream house?</h2>
+
+            <svg class="main-illustration" id="mainIllustration2" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                <g id="background2"></g>
+                <g id="house2"></g>
+            </svg>
+
+            <div class="options">
+                <div class="option" data-value="cozy" onclick="selectOption(2, 'cozy')">
+                    <svg class="option-icon" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Cozy house -->
+                        <rect x="30" y="35" width="40" height="30" fill="#D2691E"/>
+                        <polygon points="50,20 25,35 75,35" fill="#8B4513"/>
+                        <rect x="38" y="45" width="8" height="10" fill="#FFD700"/>
+                        <circle cx="42" cy="50" r="2" fill="#FF6347"/>
+                        <rect x="52" y="48" width="10" height="17" fill="#8B4513"/>
+                        <circle cx="60" cy="28" r="3" fill="#D3D3D3"/>
+                        <circle cx="65" cy="30" r="3" fill="#D3D3D3"/>
+                        <circle cx="62" cy="33" r="3" fill="#D3D3D3"/>
+                    </svg>
+                    <div class="option-label">Cozy & warm</div>
+                    <div class="option-description">Fireplace, soft lights, natural textures</div>
+                </div>
+
+                <div class="option" data-value="minimal" onclick="selectOption(2, 'minimal')">
+                    <svg class="option-icon" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Minimal house -->
+                        <rect x="25" y="30" width="50" height="35" fill="#E8E8E8"/>
+                        <rect x="30" y="35" width="15" height="20" fill="#B0C4DE"/>
+                        <rect x="55" y="35" width="15" height="20" fill="#B0C4DE"/>
+                        <rect x="42" y="48" width="10" height="17" fill="#C0C0C0"/>
+                        <line x1="35" y1="35" x2="35" y2="55" stroke="#D3D3D3" stroke-width="1"/>
+                        <line x1="30" y1="45" x2="45" y2="45" stroke="#D3D3D3" stroke-width="1"/>
+                    </svg>
+                    <div class="option-label">Minimal & modern</div>
+                    <div class="option-description">Clean lines, big windows, neutral colors</div>
+                </div>
+
+                <div class="option" data-value="playful" onclick="selectOption(2, 'playful')">
+                    <svg class="option-icon" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Playful house -->
+                        <rect x="30" y="35" width="40" height="30" fill="#FF69B4"/>
+                        <polygon points="50,20 25,35 75,35" fill="#FFD700"/>
+                        <rect x="38" y="45" width="10" height="12" fill="#00CED1"/>
+                        <rect x="52" y="45" width="10" height="12" fill="#00CED1"/>
+                        <rect x="42" y="50" width="8" height="15" fill="#FF6347"/>
+                        <circle cx="35" cy="28" r="3" fill="#FF6347"/>
+                        <circle cx="65" cy="28" r="3" fill="#00CED1"/>
+                        <rect x="55" y="40" width="3" height="3" fill="#FFD700"/>
+                    </svg>
+                    <div class="option-label">Playful & colorful</div>
+                    <div class="option-description">Bold shapes, bright colors, fun details</div>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn-back" onclick="prevStep()">Back</button>
+                <button class="btn-next" id="nextBtn2" disabled onclick="nextStep()">Next</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Size -->
+        <div class="step" id="step3">
+            <h2 class="question">How big should your dream house feel?</h2>
+
+            <svg class="main-illustration" id="mainIllustration3" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                <g id="background3"></g>
+                <g id="house3"></g>
+            </svg>
+
+            <div class="options">
+                <div class="option" data-value="small" onclick="selectOption(3, 'small')">
+                    <svg class="option-icon" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Small house -->
+                        <rect x="35" y="40" width="30" height="25" fill="#DEB887"/>
+                        <polygon points="50,25 30,40 70,40" fill="#8B7355"/>
+                        <rect x="44" y="52" width="8" height="13" fill="#8B4513"/>
+                        <rect x="40" y="45" width="6" height="6" fill="#ADD8E6"/>
+                    </svg>
+                    <div class="option-label">Small retreat</div>
+                    <div class="option-description">Compact, cozy, just the essentials</div>
+                </div>
+
+                <div class="option" data-value="medium" onclick="selectOption(3, 'medium')">
+                    <svg class="option-icon" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Medium house -->
+                        <rect x="25" y="35" width="50" height="30" fill="#DEB887"/>
+                        <polygon points="50,20 20,35 80,35" fill="#8B7355"/>
+                        <rect x="45" y="50" width="10" height="15" fill="#8B4513"/>
+                        <rect x="32" y="42" width="8" height="8" fill="#ADD8E6"/>
+                        <rect x="60" y="42" width="8" height="8" fill="#ADD8E6"/>
+                    </svg>
+                    <div class="option-label">Medium home</div>
+                    <div class="option-description">Comfortable, 2-3 bedrooms, lived-in</div>
+                </div>
+
+                <div class="option" data-value="large" onclick="selectOption(3, 'large')">
+                    <svg class="option-icon" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Large house -->
+                        <rect x="15" y="30" width="70" height="35" fill="#DEB887"/>
+                        <polygon points="50,15 10,30 90,30" fill="#8B7355"/>
+                        <rect x="48" y="48" width="12" height="17" fill="#8B4513"/>
+                        <rect x="23" y="37" width="10" height="10" fill="#ADD8E6"/>
+                        <rect x="38" y="37" width="10" height="10" fill="#ADD8E6"/>
+                        <rect x="62" y="37" width="10" height="10" fill="#ADD8E6"/>
+                        <rect x="77" y="37" width="6" height="6" fill="#ADD8E6"/>
+                        <rect x="23" y="50" width="10" height="10" fill="#ADD8E6"/>
+                    </svg>
+                    <div class="option-label">Large dream house</div>
+                    <div class="option-description">Lots of space, extra rooms, open areas</div>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn-back" onclick="prevStep()">Back</button>
+                <button class="btn-next" id="nextBtn3" disabled onclick="showSummary()">See my dream house</button>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="step" id="summary">
+            <h2 class="question">Your Dream House! ✨</h2>
+
+            <svg class="main-illustration" id="finalIllustration" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                <g id="finalBackground"></g>
+                <g id="finalHouse"></g>
+            </svg>
+
+            <div class="summary-text" id="summaryText"></div>
+
+            <button class="btn-share" onclick="shareResult()">📤 Share my dream house</button>
+            <div class="share-feedback" id="shareFeedback"></div>
+
+            <div class="navigation" style="margin-top: 20px;">
+                <button class="btn-back" onclick="restartBuilder()">Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management - tracks all user selections
+        const state = {
+            currentStep: 1,
+            selections: {
+                location: null,
+                vibe: null,
+                size: null
+            }
+        };
+
+        // Text labels for summary
+        const labels = {
+            location: {
+                woods: 'nestled in the woods',
+                beach: 'beside the beach',
+                city: 'in the city'
+            },
+            vibe: {
+                cozy: 'cozy & warm',
+                minimal: 'minimal & modern',
+                playful: 'playful & colorful'
+            },
+            size: {
+                small: 'a small retreat',
+                medium: 'a medium home',
+                large: 'a large dream house'
+            }
+        };
+
+        /**
+         * Handles option selection for each step
+         * @param {number} step - The current step number
+         * @param {string} value - The selected option value
+         */
+        function selectOption(step, value) {
+            // Remove selected class from all options in this step
+            const stepElement = document.getElementById(`step${step}`);
+            stepElement.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // Add selected class to clicked option
+            event.currentTarget.classList.add('selected');
+
+            // Update state based on step
+            if (step === 1) {
+                state.selections.location = value;
+                document.getElementById('nextBtn1').disabled = false;
+            } else if (step === 2) {
+                state.selections.vibe = value;
+                document.getElementById('nextBtn2').disabled = false;
+            } else if (step === 3) {
+                state.selections.size = value;
+                document.getElementById('nextBtn3').disabled = false;
+            }
+
+            // Update the main illustration
+            updateMainIllustration();
+        }
+
+        /**
+         * Updates the main illustration based on current selections
+         * Uses SVG manipulation to dynamically build the house scene
+         */
+        function updateMainIllustration() {
+            const step = state.currentStep;
+            const bgId = step === state.currentStep ? `background${step === 1 ? '' : step}` : 'finalBackground';
+            const houseId = step === state.currentStep ? `house${step === 1 ? '' : step}` : 'finalHouse';
+
+            const background = document.getElementById(bgId);
+            const house = document.getElementById(houseId);
+
+            if (!background || !house) return;
+
+            // Clear previous content
+            background.innerHTML = '';
+            house.innerHTML = '';
+
+            // Build background based on location
+            if (state.selections.location) {
+                background.innerHTML = getBackgroundSVG(state.selections.location);
+            }
+
+            // Build house based on all selections
+            house.innerHTML = getHouseSVG(
+                state.selections.vibe || 'cozy',
+                state.selections.size || 'medium'
+            );
+        }
+
+        /**
+         * Generates background SVG based on location
+         * @param {string} location - The selected location
+         * @returns {string} SVG markup for the background
+         */
+        function getBackgroundSVG(location) {
+            if (location === 'woods') {
+                return `
+                    <!-- Sky gradient -->
+                    <rect x="0" y="0" width="400" height="200" fill="#87CEEB"/>
+                    <!-- Ground -->
+                    <rect x="0" y="200" width="400" height="100" fill="#8B7355"/>
+                    <!-- Trees in background -->
+                    <circle cx="80" cy="120" r="35" fill="#2D5016"/>
+                    <rect x="75" y="130" width="10" height="70" fill="#654321"/>
+                    <circle cx="320" cy="130" r="40" fill="#3A6B1F"/>
+                    <rect x="315" y="140" width="10" height="60" fill="#654321"/>
+                    <circle cx="350" cy="145" r="30" fill="#2D5016"/>
+                    <rect x="347" y="150" width="8" height="50" fill="#654321"/>
+                `;
+            } else if (location === 'beach') {
+                return `
+                    <!-- Sky -->
+                    <rect x="0" y="0" width="400" height="150" fill="#87CEEB"/>
+                    <!-- Sun -->
+                    <circle cx="320" cy="50" r="30" fill="#FFD700"/>
+                    <!-- Ocean -->
+                    <rect x="0" y="150" width="400" height="50" fill="#4682B4"/>
+                    <!-- Waves -->
+                    <path d="M 0 160 Q 50 155, 100 160 T 200 160 T 300 160 T 400 160" fill="none" stroke="#5F9EAD" stroke-width="3"/>
+                    <path d="M 0 170 Q 50 165, 100 170 T 200 170 T 300 170 T 400 170" fill="none" stroke="#5F9EAD" stroke-width="3"/>
+                    <!-- Sand -->
+                    <rect x="0" y="200" width="400" height="100" fill="#F4A460"/>
+                `;
+            } else if (location === 'city') {
+                return `
+                    <!-- Sky -->
+                    <rect x="0" y="0" width="400" height="200" fill="#4A4E69"/>
+                    <!-- Stars -->
+                    <circle cx="50" cy="30" r="2" fill="#FFD700"/>
+                    <circle cx="120" cy="50" r="2" fill="#FFD700"/>
+                    <circle cx="200" cy="25" r="2" fill="#FFD700"/>
+                    <circle cx="300" cy="40" r="2" fill="#FFD700"/>
+                    <circle cx="350" cy="60" r="2" fill="#FFD700"/>
+                    <!-- Buildings in background -->
+                    <rect x="30" y="100" width="50" height="100" fill="#708090"/>
+                    <rect x="35" y="110" width="8" height="8" fill="#FFD700"/>
+                    <rect x="47" y="110" width="8" height="8" fill="#FFD700"/>
+                    <rect x="35" y="125" width="8" height="8" fill="#FFD700"/>
+                    <rect x="47" y="125" width="8" height="8" fill="#FFD700"/>
+                    <rect x="320" y="120" width="60" height="80" fill="#556B2F"/>
+                    <rect x="328" y="130" width="10" height="10" fill="#FFFF99"/>
+                    <rect x="342" y="130" width="10" height="10" fill="#FFFF99"/>
+                    <rect x="328" y="145" width="10" height="10" fill="#FFFF99"/>
+                    <!-- Ground -->
+                    <rect x="0" y="200" width="400" height="100" fill="#696969"/>
+                    <!-- Street line -->
+                    <rect x="0" y="235" width="400" height="3" fill="#FFD700"/>
+                `;
+            }
+            return '';
+        }
+
+        /**
+         * Generates house SVG based on vibe and size
+         * @param {string} vibe - The selected vibe
+         * @param {string} size - The selected size
+         * @returns {string} SVG markup for the house
+         */
+        function getHouseSVG(vibe, size) {
+            // Size parameters (scale and complexity)
+            let width, height, posX, posY, windows;
+            if (size === 'small') {
+                width = 80; height = 70; posX = 160; posY = 130; windows = 1;
+            } else if (size === 'medium') {
+                width = 120; height = 90; posX = 140; posY = 110; windows = 2;
+            } else { // large
+                width = 160; height = 110; posX = 120; posY = 90; windows = 3;
+            }
+
+            // Vibe colors and details
+            let bodyColor, roofColor, doorColor, windowColor, hasFireplace, hasChimney;
+            if (vibe === 'cozy') {
+                bodyColor = '#D2691E'; roofColor = '#8B4513'; doorColor = '#8B4513';
+                windowColor = '#FFD700'; hasFireplace = true; hasChimney = true;
+            } else if (vibe === 'minimal') {
+                bodyColor = '#E8E8E8'; roofColor = '#C0C0C0'; doorColor = '#A9A9A9';
+                windowColor = '#B0C4DE'; hasFireplace = false; hasChimney = false;
+            } else { // playful
+                bodyColor = '#FF69B4'; roofColor = '#FFD700'; doorColor = '#FF6347';
+                windowColor = '#00CED1'; hasFireplace = false; hasChimney = false;
+            }
+
+            let svg = `
+                <!-- House body -->
+                <rect x="${posX}" y="${posY}" width="${width}" height="${height}" fill="${bodyColor}" rx="2"/>
+                <!-- Roof -->
+                <polygon points="${posX + width/2},${posY - 30} ${posX - 20},${posY} ${posX + width + 20},${posY}" fill="${roofColor}"/>
+            `;
+
+            // Add chimney if cozy
+            if (hasChimney) {
+                svg += `
+                    <rect x="${posX + width - 25}" y="${posY - 50}" width="15" height="25" fill="#8B4513"/>
+                    <rect x="${posX + width - 27}" y="${posY - 52}" width="19" height="4" fill="#654321"/>
+                    <!-- Smoke -->
+                    <circle cx="${posX + width - 17}" cy="${posY - 58}" r="4" fill="#D3D3D3" opacity="0.7"/>
+                    <circle cx="${posX + width - 15}" cy="${posY - 65}" r="5" fill="#D3D3D3" opacity="0.6"/>
+                    <circle cx="${posX + width - 18}" cy="${posY - 72}" r="4" fill="#D3D3D3" opacity="0.5"/>
+                `;
+            }
+
+            // Add door
+            const doorWidth = width * 0.2;
+            const doorHeight = height * 0.4;
+            svg += `
+                <rect x="${posX + width/2 - doorWidth/2}" y="${posY + height - doorHeight}" width="${doorWidth}" height="${doorHeight}" fill="${doorColor}" rx="2"/>
+                <circle cx="${posX + width/2 + doorWidth/3}" cy="${posY + height - doorHeight/2}" r="2" fill="#FFD700"/>
+            `;
+
+            // Add windows based on size
+            const windowSize = width * 0.15;
+            const windowY = posY + height * 0.3;
+
+            if (windows >= 1) {
+                // Left window
+                svg += `
+                    <rect x="${posX + 15}" y="${windowY}" width="${windowSize}" height="${windowSize}" fill="${windowColor}" rx="1"/>
+                    ${vibe === 'minimal' ? `<line x1="${posX + 15 + windowSize/2}" y1="${windowY}" x2="${posX + 15 + windowSize/2}" y2="${windowY + windowSize}" stroke="#D3D3D3" stroke-width="1"/>` : ''}
+                `;
+            }
+
+            if (windows >= 2) {
+                // Right window
+                svg += `
+                    <rect x="${posX + width - 15 - windowSize}" y="${windowY}" width="${windowSize}" height="${windowSize}" fill="${windowColor}" rx="1"/>
+                    ${vibe === 'minimal' ? `<line x1="${posX + width - 15 - windowSize/2}" y1="${windowY}" x2="${posX + width - 15 - windowSize/2}" y2="${windowY + windowSize}" stroke="#D3D3D3" stroke-width="1"/>` : ''}
+                `;
+            }
+
+            if (windows >= 3) {
+                // Additional windows for large house
+                svg += `
+                    <rect x="${posX + width/2 - windowSize/2}" y="${posY + 15}" width="${windowSize * 0.7}" height="${windowSize * 0.7}" fill="${windowColor}" rx="1"/>
+                    <rect x="${posX + 15}" y="${windowY + windowSize + 10}" width="${windowSize * 0.8}" height="${windowSize * 0.8}" fill="${windowColor}" rx="1"/>
+                `;
+            }
+
+            // Add playful decorations
+            if (vibe === 'playful') {
+                svg += `
+                    <circle cx="${posX + 20}" cy="${posY - 10}" r="6" fill="#FF6347"/>
+                    <circle cx="${posX + width - 20}" cy="${posY - 10}" r="6" fill="#00CED1"/>
+                    <rect x="${posX + width - 30}" y="${posY + 20}" width="8" height="8" fill="#FFD700" transform="rotate(45 ${posX + width - 26} ${posY + 24})"/>
+                `;
+            }
+
+            return svg;
+        }
+
+        /**
+         * Navigate to the next step
+         */
+        function nextStep() {
+            // Hide current step
+            document.getElementById(`step${state.currentStep}`).classList.remove('active');
+
+            // Update progress bar
+            document.getElementById(`progress${state.currentStep}`).classList.remove('active');
+            document.getElementById(`progress${state.currentStep}`).classList.add('completed');
+
+            // Move to next step
+            state.currentStep++;
+
+            // Show next step
+            document.getElementById(`step${state.currentStep}`).classList.add('active');
+            document.getElementById(`progress${state.currentStep}`).classList.add('active');
+
+            // Update progress fill
+            updateProgressBar();
+
+            // Update illustration for new step
+            updateMainIllustration();
+        }
+
+        /**
+         * Navigate to the previous step
+         */
+        function prevStep() {
+            // Hide current step
+            document.getElementById(`step${state.currentStep}`).classList.remove('active');
+
+            // Update progress bar
+            document.getElementById(`progress${state.currentStep}`).classList.remove('active');
+
+            // Move to previous step
+            state.currentStep--;
+
+            // Update progress bar
+            document.getElementById(`progress${state.currentStep}`).classList.remove('completed');
+            document.getElementById(`progress${state.currentStep}`).classList.add('active');
+
+            // Show previous step
+            document.getElementById(`step${state.currentStep}`).classList.add('active');
+
+            // Update progress fill
+            updateProgressBar();
+
+            // Update illustration for current step
+            updateMainIllustration();
+        }
+
+        /**
+         * Updates the progress bar fill width
+         */
+        function updateProgressBar() {
+            const progress = ((state.currentStep - 1) / 2) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        /**
+         * Shows the final summary with user's dream house
+         */
+        function showSummary() {
+            // Hide step 3
+            document.getElementById('step3').classList.remove('active');
+
+            // Complete all progress steps
+            document.getElementById('progress3').classList.remove('active');
+            document.getElementById('progress3').classList.add('completed');
+            updateProgressBar();
+            document.getElementById('progressFill').style.width = '100%';
+
+            // Build summary text
+            const summaryText = `Your dream house is <strong>${labels.location[state.selections.location]}</strong>, with a <strong>${labels.vibe[state.selections.vibe]}</strong> vibe, and feels like <strong>${labels.size[state.selections.size]}</strong>! 🎉`;
+            document.getElementById('summaryText').innerHTML = summaryText;
+
+            // Update final illustration
+            const finalBg = document.getElementById('finalBackground');
+            const finalHouse = document.getElementById('finalHouse');
+            finalBg.innerHTML = getBackgroundSVG(state.selections.location);
+            finalHouse.innerHTML = getHouseSVG(state.selections.vibe, state.selections.size);
+
+            // Show summary
+            document.getElementById('summary').classList.add('active');
+        }
+
+        /**
+         * Shares the dream house result using Web Share API or clipboard fallback
+         */
+        async function shareResult() {
+            const shareText = `I just built my dream house! 🏡 It's ${labels.location[state.selections.location]}, with a ${labels.vibe[state.selections.vibe]} vibe, and feels like ${labels.size[state.selections.size]}! Build yours at: ${window.location.href}`;
+
+            const feedback = document.getElementById('shareFeedback');
+
+            // Try Web Share API first (mainly for mobile)
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'My Dream House',
+                        text: shareText
+                    });
+                    feedback.textContent = '✓ Shared successfully!';
+                } catch (err) {
+                    // User cancelled or error occurred
+                    if (err.name !== 'AbortError') {
+                        feedback.textContent = '✗ Could not share';
+                    }
+                }
+            } else {
+                // Fallback to clipboard
+                try {
+                    await navigator.clipboard.writeText(shareText);
+                    feedback.textContent = '✓ Copied to clipboard!';
+                } catch (err) {
+                    feedback.textContent = '✗ Could not copy to clipboard';
+                }
+            }
+
+            // Clear feedback after 3 seconds
+            setTimeout(() => {
+                feedback.textContent = '';
+            }, 3000);
+        }
+
+        /**
+         * Restarts the builder from step 1
+         */
+        function restartBuilder() {
+            // Reset state
+            state.currentStep = 1;
+            state.selections = {
+                location: null,
+                vibe: null,
+                size: null
+            };
+
+            // Hide summary
+            document.getElementById('summary').classList.remove('active');
+
+            // Reset progress bar
+            document.getElementById('progress1').classList.add('active');
+            document.getElementById('progress1').classList.remove('completed');
+            document.getElementById('progress2').classList.remove('completed');
+            document.getElementById('progress3').classList.remove('completed');
+            updateProgressBar();
+
+            // Clear all selections
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // Disable all next buttons
+            document.getElementById('nextBtn1').disabled = true;
+            document.getElementById('nextBtn2').disabled = true;
+            document.getElementById('nextBtn3').disabled = true;
+
+            // Show step 1
+            document.getElementById('step1').classList.add('active');
+
+            // Clear illustrations
+            document.getElementById('background').innerHTML = '';
+            document.getElementById('house').innerHTML = '';
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateProgressBar();
+        });
+    </script>
+</body>
+</html>
